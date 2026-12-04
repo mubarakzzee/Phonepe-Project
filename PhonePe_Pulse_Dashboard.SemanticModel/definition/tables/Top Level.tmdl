@@ -1,0 +1,26 @@
+table 'Top Level'
+	lineageTag: 047a39aa-c198-46f7-b75d-95ccfd495f5c
+
+	column Level
+		dataType: string
+		lineageTag: 6828afaf-f920-4dbd-9741-2bcd6fbd60e4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Level]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 596fac34-a663-4c1a-a115-62e1f725a408
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Order]
+
+	partition 'Top Level' = calculated
+		mode: import
+		source = DATATABLE( "Level", STRING, "Order", INTEGER, { { "States", 1 }, { "Districts", 2 } } )
+
+	annotation PBI_Id = ecbba6d5b5542228ca2f
+

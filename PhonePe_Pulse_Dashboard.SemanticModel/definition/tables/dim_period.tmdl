@@ -1,0 +1,61 @@
+table dim_period
+	lineageTag: 3983beb9-d45d-4fda-8496-80bf2a3984ab
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8215cd91-17db-4cde-8a9c-75f857020482
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 6389273d-647d-40a1-bf40-6763e32be4f6
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column period
+		dataType: string
+		lineageTag: d6c0aa38-487b-43ff-bf4d-4cdc2216e17e
+		summarizeBy: none
+		sourceColumn: period
+		sortByColumn: period_index
+
+	column period_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: ad6736ad-d658-4a8d-a839-50809e07886f
+		summarizeBy: none
+		sourceColumn: period_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column period_index
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 83c94b48-afec-430f-873d-73569518d28e
+		summarizeBy: none
+		sourceColumn: period_index
+
+	column year_quarter_label
+		dataType: string
+		lineageTag: bca6ea7b-f25a-41f0-a404-f1b6899a2279
+		summarizeBy: none
+		sourceColumn: year_quarter_label
+		sortByColumn: period_index
+
+	partition dim_period = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\Data Analytics\Phonepe Project\powerbi\data\dim_period.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"year", Int64.Type}, {"quarter", Int64.Type}, {"period", type text}, {"period_date", type date}, {"period_index", Int64.Type}, {"year_quarter_label", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

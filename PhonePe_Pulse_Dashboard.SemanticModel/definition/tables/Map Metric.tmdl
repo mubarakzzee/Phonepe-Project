@@ -1,0 +1,26 @@
+table 'Map Metric'
+	lineageTag: 9f858c89-ba1d-4b9a-87ec-8f814c91459a
+
+	column Metric
+		dataType: string
+		lineageTag: 4650e16a-dc78-4042-b5bb-946aea70ca1a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Metric]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 10e7523f-ccf2-4f08-90da-4938baedcd08
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Order]
+
+	partition 'Map Metric' = calculated
+		mode: import
+		source = DATATABLE( "Metric", STRING, "Order", INTEGER, { { "Transaction Count", 1 }, { "Payment Value (Rs Cr)", 2 }, { "Avg Transaction Value", 3 }, { "Registered Users", 4 }, { "Transactions per User", 5 }, { "Transactions YoY %", 6 }, { "Payment Value YoY %", 7 } } )
+
+	annotation PBI_Id = 0b327aec12697c76c401
+

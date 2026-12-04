@@ -1,0 +1,26 @@
+table 'Trend Metric'
+	lineageTag: 32834eca-5038-4d35-8c3f-83ce2321afb6
+
+	column 'Trend Metric'
+		dataType: string
+		lineageTag: 85e8de9a-5b7c-499d-84e2-4177b50c5392
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trend Metric]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a720b75b-53c9-41f6-80ef-0540d2420339
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Order]
+
+	partition 'Trend Metric' = calculated
+		mode: import
+		source = DATATABLE( "Trend Metric", STRING, "Order", INTEGER, { { "Transactions", 1 }, { "Payment Value (Rs Cr)", 2 }, { "Avg Transaction Value", 3 }, { "Registered Users", 4 }, { "Transactions per User", 5 } } )
+
+	annotation PBI_Id = c90bbd45ad387bd52c83
+

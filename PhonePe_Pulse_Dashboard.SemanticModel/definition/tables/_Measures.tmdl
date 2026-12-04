@@ -1,0 +1,386 @@
+table _Measures
+	lineageTag: 2c7c0494-e1c7-4499-9b18-fdd221241d62
+
+	measure 'Total Transactions' = SUM( fact_txn_category[txn_count] )
+		formatString: #,0
+		displayFolder: 1 Transactions
+		lineageTag: 7405b37f-fa4a-41f8-920e-0645f10889a6
+
+	measure 'Total Payment Value' = SUM( fact_txn_category[txn_amount] )
+		formatString: ₹#,0
+		displayFolder: 1 Transactions
+		lineageTag: 1b7d2b92-67cd-42b9-a1e4-48a2a00cf39d
+
+	measure 'Payment Value (Rs Cr)' = DIVIDE( [Total Payment Value], 1e7 )
+		formatString: #,0.00
+		displayFolder: 1 Transactions
+		lineageTag: e17f9b4e-36d0-442d-8b80-21c424c6feb9
+
+	measure 'Avg Transaction Value' = DIVIDE( [Total Payment Value], [Total Transactions] )
+		formatString: ₹#,0.00
+		displayFolder: 1 Transactions
+		lineageTag: c48d3a6c-15ca-4ec2-89ed-b4caadad2fb1
+
+	measure 'District Transactions' = SUM( fact_txn_district[txn_count] )
+		formatString: #,0
+		displayFolder: 1 Transactions
+		lineageTag: 69f8bbcb-3afc-4514-894b-c026dfc9228a
+
+	measure 'District Payment Value (Rs Cr)' = DIVIDE( SUM( fact_txn_district[txn_amount] ), 1e7 )
+		formatString: #,0.00
+		displayFolder: 1 Transactions
+		lineageTag: c63c52eb-b082-4ad0-8fb2-b68ce72e99cb
+
+	measure 'Category Share % (Count)' = DIVIDE( [Total Transactions], CALCULATE( [Total Transactions], REMOVEFILTERS( fact_txn_category[category] ) ) )
+		formatString: 0.0%
+		displayFolder: 1 Transactions
+		lineageTag: 249e4a9e-9904-4090-af29-4247c2cf20a3
+
+	measure 'Category Share % (Value)' = DIVIDE( [Total Payment Value], CALCULATE( [Total Payment Value], REMOVEFILTERS( fact_txn_category[category] ) ) )
+		formatString: 0.0%
+		displayFolder: 1 Transactions
+		lineageTag: 7b12b8fc-f4d6-4227-8147-d06e00163b5e
+
+	measure 'Share of India % (Value)' = DIVIDE( [Total Payment Value], CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_state ) ) )
+		formatString: 0.0%
+		displayFolder: 1 Transactions
+		lineageTag: 0a390a2c-676d-4915-ba19-ec1c8f6915fb
+
+	measure 'Registered Users' =
+			VAR lastP = MAX( dim_period[period_index] )
+			RETURN
+			    CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP )
+		formatString: #,0
+		displayFolder: 2 Users
+		lineageTag: c75153cf-777a-421b-b9cb-9e83f70eb883
+
+	measure 'Users Added' =
+			VAR firstP = MIN( dim_period[period_index] )
+			VAR startUsers =
+			    CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[period_index] = firstP - 1 )
+			RETURN
+			    IF( firstP > 1, [Registered Users] - startUsers, [Registered Users] )
+		formatString: #,0
+		displayFolder: 2 Users
+		lineageTag: 23bb9f1c-eb29-4157-9444-e63253f2cbe2
+
+	measure 'Transactions per User' =
+			VAR lastP = MAX( dim_period[period_index] )
+			RETURN
+			    DIVIDE( CALCULATE( [District Transactions], REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP ), [Registered Users] )
+		formatString: #,0.0
+		displayFolder: 2 Users
+		lineageTag: a81f2325-a418-436e-8bb8-4b6a21024ea1
+
+	measure 'Brand Users' =
+			VAR lastP = MIN( MAX( dim_period[period_index] ), 17 )
+			RETURN
+			    CALCULATE( SUM( fact_user_brand[brand_users] ), REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP )
+		formatString: #,0
+		displayFolder: 2 Users
+		lineageTag: 306d74d7-b666-40f6-84f5-2648be845638
+
+	measure 'Brand Share %' = DIVIDE( [Brand Users], CALCULATE( [Brand Users], REMOVEFILTERS( fact_user_brand[brand] ) ) )
+		formatString: 0.0%
+		displayFolder: 2 Users
+		lineageTag: 2d3f33b9-9fce-4285-9bcc-9093e7d30aa6
+
+	measure 'Transactions PY' =
+			VAR minP = MIN( dim_period[period_index] )
+			VAR shifted = SELECTCOLUMNS( VALUES( dim_period[period_index] ), "p", dim_period[period_index] - 4 )
+			RETURN
+			    IF( minP > 4, CALCULATE( [Total Transactions], REMOVEFILTERS( dim_period ), TREATAS( shifted, dim_period[period_index] ) ) )
+		formatString: #,0
+		displayFolder: 3 Growth
+		lineageTag: e2a07cb3-d96c-4735-b265-e021a58815e6
+
+	measure 'Transactions PQ' =
+			VAR minP = MIN( dim_period[period_index] )
+			VAR shifted = SELECTCOLUMNS( VALUES( dim_period[period_index] ), "p", dim_period[period_index] - 1 )
+			RETURN
+			    IF( minP > 1, CALCULATE( [Total Transactions], REMOVEFILTERS( dim_period ), TREATAS( shifted, dim_period[period_index] ) ) )
+		formatString: #,0
+		displayFolder: 3 Growth
+		lineageTag: 4bf3568f-61bb-4b09-acc5-e6adb88de89b
+
+	measure 'Payment Value PY' =
+			VAR minP = MIN( dim_period[period_index] )
+			VAR shifted = SELECTCOLUMNS( VALUES( dim_period[period_index] ), "p", dim_period[period_index] - 4 )
+			RETURN
+			    IF( minP > 4, CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_period ), TREATAS( shifted, dim_period[period_index] ) ) )
+		formatString: #,0
+		displayFolder: 3 Growth
+		lineageTag: c8a72797-2133-4233-aa35-a65c40d16c63
+
+	measure 'Payment Value PQ' =
+			VAR minP = MIN( dim_period[period_index] )
+			VAR shifted = SELECTCOLUMNS( VALUES( dim_period[period_index] ), "p", dim_period[period_index] - 1 )
+			RETURN
+			    IF( minP > 1, CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_period ), TREATAS( shifted, dim_period[period_index] ) ) )
+		formatString: #,0
+		displayFolder: 3 Growth
+		lineageTag: 6c5604e8-f2c4-4892-a29f-77d1798666e0
+
+	measure 'Registered Users PY' =
+			VAR lastP = MAX( dim_period[period_index] )
+			RETURN
+			    IF( lastP > 4, CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP - 4 ) )
+		formatString: #,0
+		displayFolder: 3 Growth
+		lineageTag: ae1335bc-3ef4-4a8e-8d5d-770f2c13463b
+
+	measure 'Registered Users PQ' =
+			VAR lastP = MAX( dim_period[period_index] )
+			RETURN
+			    IF( lastP > 1, CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP - 1 ) )
+		formatString: #,0
+		displayFolder: 3 Growth
+		lineageTag: 004097c0-24a5-4f07-ad73-76ea4fa056c8
+
+	measure 'Transactions YoY %' =
+			VAR minP = MIN( dim_period[period_index] )
+			VAR y = MAX( dim_period[year] )
+			VAR curY = CALCULATE( [Total Transactions], dim_period[year] = y )
+			VAR prevY = CALCULATE( [Total Transactions], dim_period[year] = y - 1 )
+			RETURN
+			    IF( minP > 4, DIVIDE( [Total Transactions] - [Transactions PY], [Transactions PY] ), DIVIDE( curY - prevY, prevY ) )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: c8a0564c-7c2c-4661-ac5c-8a5f8b421705
+
+	measure 'Transactions QoQ %' = DIVIDE( [Total Transactions] - [Transactions PQ], [Transactions PQ] )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: 4fdc0b39-9cc7-4393-9f92-e652fac5c171
+
+	measure 'Payment Value YoY %' =
+			VAR minP = MIN( dim_period[period_index] )
+			VAR y = MAX( dim_period[year] )
+			VAR curY = CALCULATE( [Total Payment Value], dim_period[year] = y )
+			VAR prevY = CALCULATE( [Total Payment Value], dim_period[year] = y - 1 )
+			RETURN
+			    IF( minP > 4, DIVIDE( [Total Payment Value] - [Payment Value PY], [Payment Value PY] ), DIVIDE( curY - prevY, prevY ) )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: d6951c3d-bfb4-4ae0-a888-3b749b230d0f
+
+	measure 'Payment Value QoQ %' = DIVIDE( [Total Payment Value] - [Payment Value PQ], [Payment Value PQ] )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: 07833474-862e-45b4-8fa4-93e740a5550f
+
+	measure 'Registered Users YoY %' = DIVIDE( [Registered Users] - [Registered Users PY], [Registered Users PY] )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: 9b9c368c-5ada-42f8-a8d3-bba6f3ce8a3d
+
+	measure 'Registered Users QoQ %' = DIVIDE( [Registered Users] - [Registered Users PQ], [Registered Users PQ] )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: dec8fe43-7d66-4834-a606-f4d45036fd90
+
+	measure 'Transactions Growth %' = IF( SELECTEDVALUE( 'Growth Type'[Growth], "YoY" ) = "YoY", [Transactions YoY %], [Transactions QoQ %] )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: 2ac3b3b3-a81a-4ddb-8741-522f867c842f
+
+	measure 'Payment Value Growth %' = IF( SELECTEDVALUE( 'Growth Type'[Growth], "YoY" ) = "YoY", [Payment Value YoY %], [Payment Value QoQ %] )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: b141651b-0cc4-4c9e-8c4a-03e10bb95141
+
+	measure 'Registered Users Growth %' = IF( SELECTEDVALUE( 'Growth Type'[Growth], "YoY" ) = "YoY", [Registered Users YoY %], [Registered Users QoQ %] )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: 643c09de-1fa8-4da8-baf5-f79b16428475
+
+	measure 'Growth Title' = "Transactions growth % (" & SELECTEDVALUE( 'Growth Type'[Growth], "YoY" ) & ")"
+		displayFolder: 3 Growth
+		lineageTag: c0b375fe-1cfb-44d4-84c3-cee946038b90
+
+	measure 'Transactions CAGR %' =
+			VAR y0 = MIN( dim_period[year] )
+			VAR y1 = MAX( dim_period[year] )
+			VAR v0 = CALCULATE( [Total Transactions], REMOVEFILTERS( dim_period ), dim_period[year] = y0 )
+			VAR v1 = CALCULATE( [Total Transactions], REMOVEFILTERS( dim_period ), dim_period[year] = y1 )
+			RETURN
+			    IF( y1 > y0, ( v1 / v0 ) ^ ( 1 / ( y1 - y0 ) ) - 1 )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: 97aeb600-0b8e-4f3e-a7b6-d36d5bb0e963
+
+	measure 'Payment Value CAGR %' =
+			VAR y0 = MIN( dim_period[year] )
+			VAR y1 = MAX( dim_period[year] )
+			VAR v0 = CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_period ), dim_period[year] = y0 )
+			VAR v1 = CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_period ), dim_period[year] = y1 )
+			RETURN
+			    IF( y1 > y0, ( v1 / v0 ) ^ ( 1 / ( y1 - y0 ) ) - 1 )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: cc19a921-fcf9-40c5-9213-3c29a21e627d
+
+	measure 'Registered Users CAGR %' =
+			VAR y0 = MIN( dim_period[year] )
+			VAR y1 = MAX( dim_period[year] )
+			VAR v0 = CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[year] = y0, dim_period[quarter] = 4 )
+			VAR v1 = CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[year] = y1, dim_period[quarter] = 4 )
+			RETURN
+			    IF( y1 > y0, ( v1 / v0 ) ^ ( 1 / ( y1 - y0 ) ) - 1 )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: caa9bf70-f572-4e50-b847-aed20a48a7d2
+
+	measure 'State Value CAGR % (2018-22)' = DIVIDE( SUM( kpi_state_cagr[txn_amount_cagr_pct] ), 100 )
+		formatString: 0.0%
+		displayFolder: 3 Growth
+		lineageTag: e79ae00f-3941-4755-b8f2-0b8c17936132
+
+	measure 'Selected Map Metric' =
+			SWITCH(
+			    SELECTEDVALUE( 'Map Metric'[Metric], "Transaction Count" ),
+			    "Transaction Count", [Total Transactions],
+			    "Payment Value (Rs Cr)", [Payment Value (Rs Cr)],
+			    "Avg Transaction Value", [Avg Transaction Value],
+			    "Registered Users", [Registered Users],
+			    "Transactions per User", [Transactions per User],
+			    "Transactions YoY %", [Transactions YoY %],
+			    "Payment Value YoY %", [Payment Value YoY %]
+			)
+		displayFolder: 4 Dropdown driven
+		lineageTag: 1f510d2b-48f0-4eea-85a7-49756506ad34
+
+		formatStringDefinition = SWITCH( SELECTEDVALUE( 'Map Metric'[Metric], "Transaction Count" ), "Avg Transaction Value", "₹#,0.00", "Transactions per User", "#,0.0", "Transactions YoY %", "0.0%", "Payment Value YoY %", "0.0%", "Payment Value (Rs Cr)", "#,0.00", "#,0" )
+
+	measure 'Map Title' = "India - " & SELECTEDVALUE( 'Map Metric'[Metric], "Transaction Count" ) & " by state"
+		displayFolder: 4 Dropdown driven
+		lineageTag: 0b448f9e-6de1-4506-891e-e627351e5766
+
+	measure 'Trend Value' =
+			SWITCH(
+			    SELECTEDVALUE( 'Trend Metric'[Trend Metric], "Transactions" ),
+			    "Transactions", [Total Transactions],
+			    "Payment Value (Rs Cr)", [Payment Value (Rs Cr)],
+			    "Avg Transaction Value", [Avg Transaction Value],
+			    "Registered Users", [Registered Users],
+			    "Transactions per User", [Transactions per User]
+			)
+		displayFolder: 4 Dropdown driven
+		lineageTag: 0b90a67f-24d6-4e41-81a0-95291aba036b
+
+		formatStringDefinition = SWITCH( SELECTEDVALUE( 'Trend Metric'[Trend Metric], "Transactions" ), "Avg Transaction Value", "₹#,0.00", "Transactions per User", "#,0.0", "Payment Value (Rs Cr)", "#,0.00", "#,0" )
+
+	measure 'Trend Title' = SELECTEDVALUE( 'Trend Metric'[Trend Metric], "Transactions" ) & " by quarter"
+		displayFolder: 4 Dropdown driven
+		lineageTag: d4b37909-c202-46c3-89fb-eb7bd7a14c1a
+
+	measure 'Selected Top N' = SELECTEDVALUE( 'Top N'[Top N], 10 )
+		formatString: 0
+		displayFolder: 4 Dropdown driven
+		lineageTag: 8d6bac91-94e2-423a-8082-46a8c9546a1b
+
+	measure 'Top Metric Base' =
+			SWITCH(
+			    SELECTEDVALUE( 'Top Metric'[Rank By], "Transactions" ),
+			    "Transactions", [District Transactions],
+			    "Payment Value (Rs Cr)", [District Payment Value (Rs Cr)],
+			    "Registered Users", [Registered Users]
+			)
+		formatString: #,0.00
+		displayFolder: 4 Dropdown driven
+		lineageTag: 4227f50a-9a85-439d-a98f-a616f0a50918
+
+	measure 'Top Metric Value' =
+			VAR wanted = SELECTEDVALUE( 'Top Level'[Level], "States" )
+			VAR lvl = SELECTEDVALUE( 'Top List'[Level] )
+			VAR k = SELECTEDVALUE( 'Top List'[Key] )
+			RETURN
+			    IF(
+			        lvl = wanted && NOT ISBLANK( k ),
+			        IF(
+			            lvl = "States",
+			            CALCULATE( [Top Metric Base], KEEPFILTERS( TREATAS( { k }, dim_state[state] ) ) ),
+			            CALCULATE( [Top Metric Base], KEEPFILTERS( TREATAS( { k }, dim_district[district_key] ) ) )
+			        )
+			    )
+		displayFolder: 4 Dropdown driven
+		lineageTag: 05fa16ba-1afa-4642-bbf8-75d7ae3b4b37
+
+		formatStringDefinition = IF( SELECTEDVALUE( 'Top Metric'[Rank By], "Transactions" ) = "Payment Value (Rs Cr)", "#,0.00", "#,0" )
+
+	measure 'Top Rank' = IF( ISINSCOPE( 'Top List'[Name] ), RANKX( ALLSELECTED( 'Top List'[Name] ), [Top Metric Value], , DESC, DENSE ) )
+		formatString: 0
+		displayFolder: 4 Dropdown driven
+		lineageTag: 6c58c41d-a241-47f3-94f3-105a161d3778
+
+	measure 'Top N Flag' = IF( NOT ISBLANK( [Top Metric Value] ) && [Top Rank] <= [Selected Top N], 1, 0 )
+		formatString: 0
+		displayFolder: 4 Dropdown driven
+		lineageTag: d61efbf4-d574-4cdf-acd1-a78daabbaf4f
+
+	measure 'Top Title' = "Top " & [Selected Top N] & " " & LOWER( SELECTEDVALUE( 'Top Level'[Level], "States" ) ) & " by " & SELECTEDVALUE( 'Top Metric'[Rank By], "Transactions" )
+		displayFolder: 4 Dropdown driven
+		lineageTag: 81385251-ee08-4120-84e9-2c11a5b7a598
+
+	measure 'District Has Data' = [District Transactions]
+		formatString: #,0
+		displayFolder: 4 Dropdown driven
+		lineageTag: af4f1f86-5d88-4b6e-9499-b8cc6cf27073
+
+	measure 'Selection Label' =
+			VAR st = IF( ISFILTERED( dim_state[state] ), SELECTEDVALUE( dim_state[state], "Multiple states" ), "All India" )
+			VAR yr = IF( ISFILTERED( dim_period[year] ), SELECTEDVALUE( dim_period[year], "Multiple years" ) & "", "2018-2022" )
+			VAR qt = IF( ISFILTERED( dim_period[quarter] ), " Q" & SELECTEDVALUE( dim_period[quarter], "*" ), "" )
+			RETURN
+			    st & "  |  " & yr & qt
+		displayFolder: 4 Dropdown driven
+		lineageTag: f4d98e24-c579-47c4-a590-399b2dbb12a6
+
+	measure 'Top File Transactions' = SUM( fact_top_transaction[txn_count] )
+		formatString: #,0
+		displayFolder: 5 Top performers
+		lineageTag: 3f85e660-5de1-47de-8f40-5eca3beb8a95
+
+	measure 'Top File Users' =
+			VAR lastP = MAX( dim_period[period_index] )
+			RETURN
+			    CALCULATE( SUM( fact_top_user[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP )
+		formatString: #,0
+		displayFolder: 5 Top performers
+		lineageTag: 6fe2d594-0965-417f-9199-e54994716614
+
+	measure 'Top File Txn Flag' = IF( RANKX( ALLSELECTED( fact_top_transaction[district] ), [Top File Transactions], , DESC, DENSE ) <= [Selected Top N], 1, 0 )
+		formatString: 0
+		displayFolder: 5 Top performers
+		lineageTag: f377cf95-8b75-4484-a067-5e074b06e5a4
+
+	measure 'Top File Users Flag' = IF( RANKX( ALLSELECTED( fact_top_user[district] ), [Top File Users], , DESC, DENSE ) <= [Selected Top N], 1, 0 )
+		formatString: 0
+		displayFolder: 5 Top performers
+		lineageTag: ab50672d-bbc3-4693-af09-7d776f8588bc
+
+	measure 'Top State Txn Flag' = IF( RANKX( ALLSELECTED( dim_state[state] ), [Total Transactions], , DESC, DENSE ) <= [Selected Top N], 1, 0 )
+		formatString: 0
+		displayFolder: 5 Top performers
+		lineageTag: 15de103e-ce98-413e-8014-59b549dda756
+
+	measure 'Top State Users Flag' = IF( RANKX( ALLSELECTED( dim_state[state] ), [Registered Users], , DESC, DENSE ) <= [Selected Top N], 1, 0 )
+		formatString: 0
+		displayFolder: 5 Top performers
+		lineageTag: a6914ac6-6b2b-4eb4-b6e8-ceb5bcaf86c5
+
+	column x
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 840b992d-a987-4c2b-8130-b6b48a3709d4
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [x]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW( "x", 1 )
+
+	annotation PBI_Id = 4704a41bd990b42a0e82
+

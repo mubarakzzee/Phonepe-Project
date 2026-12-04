@@ -1,0 +1,56 @@
+relationship 655e394a-0e53-5049-ac74-86d30ce6e270
+	fromColumn: fact_txn_category.state
+	toColumn: dim_state.state
+
+relationship 5dcb3f7d-9ecb-543f-a3c0-e071b801bbcd
+	fromColumn: fact_user_brand.state
+	toColumn: dim_state.state
+
+relationship a0e459d5-7992-530d-8818-311692b312f5
+	fromColumn: fact_top_transaction.state
+	toColumn: dim_state.state
+
+relationship 65b87e04-c920-573c-88e0-ab5436cf5bb0
+	fromColumn: fact_top_user.state
+	toColumn: dim_state.state
+
+relationship 570b7c6b-fac8-5c59-a7b1-537102e84998
+	fromColumn: kpi_state_cagr.state
+	toColumn: dim_state.state
+
+relationship dd040283-4dd2-5435-99ba-bd05b7e8fded
+	fromColumn: dim_district.state
+	toColumn: dim_state.state
+
+relationship 556f03e8-ccf1-551c-8784-bcbc8f0abff8
+	fromColumn: fact_txn_district.district_key
+	toColumn: dim_district.district_key
+
+relationship 44add7c4-8b2d-511b-9ab1-577e3eb63d2e
+	fromColumn: fact_user_district.district_key
+	toColumn: dim_district.district_key
+
+relationship fe600ea2-14ae-5efe-8361-96aac6d8a402
+	fromColumn: fact_txn_category.period
+	toColumn: dim_period.period
+
+relationship 7ec45a47-b048-5f98-a1d6-bc07505fde1a
+	fromColumn: fact_txn_district.period
+	toColumn: dim_period.period
+
+relationship 363148c2-3d24-5ff6-a666-264b492f567c
+	fromColumn: fact_user_district.period
+	toColumn: dim_period.period
+
+relationship 6e8320a4-7144-5c8e-a769-1c97be935857
+	fromColumn: fact_user_brand.period
+	toColumn: dim_period.period
+
+relationship 4a5a6072-d44d-5ccd-a342-58cbc1e2d240
+	fromColumn: fact_top_transaction.period
+	toColumn: dim_period.period
+
+relationship 8575c2e1-52ff-56f8-be73-69f8c8c8a053
+	fromColumn: fact_top_user.period
+	toColumn: dim_period.period
+

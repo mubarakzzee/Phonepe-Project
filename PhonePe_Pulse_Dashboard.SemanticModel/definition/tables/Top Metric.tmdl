@@ -1,0 +1,26 @@
+table 'Top Metric'
+	lineageTag: 1ddbf2ed-c16e-422b-9681-1c85c293cb97
+
+	column 'Rank By'
+		dataType: string
+		lineageTag: 52d06620-30da-4fd3-ad09-7a9082ddea55
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Rank By]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c8f3fffe-5be9-4516-84d9-cff788861128
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Order]
+
+	partition 'Top Metric' = calculated
+		mode: import
+		source = DATATABLE( "Rank By", STRING, "Order", INTEGER, { { "Transactions", 1 }, { "Payment Value (Rs Cr)", 2 }, { "Registered Users", 3 } } )
+
+	annotation PBI_Id = 79e0664750fa8e320eef
+

@@ -1,0 +1,58 @@
+table kpi_state_cagr
+	lineageTag: 11647a03-8bf3-4228-97ea-bc1abe1f3c6c
+
+	column state
+		dataType: string
+		isHidden
+		lineageTag: 91772379-5504-49cf-a8ad-640c8281f0fb
+		summarizeBy: none
+		sourceColumn: state
+
+	column txn_count_cagr_pct
+		dataType: double
+		isHidden
+		lineageTag: ef8b6951-0a1f-40f0-901d-93b43495e983
+		summarizeBy: sum
+		sourceColumn: txn_count_cagr_pct
+
+	column txn_amount_cagr_pct
+		dataType: double
+		isHidden
+		lineageTag: cce1faf8-8aa5-47c2-9e8f-e14357739d10
+		summarizeBy: sum
+		sourceColumn: txn_amount_cagr_pct
+
+	column users_cagr_pct
+		dataType: double
+		isHidden
+		lineageTag: cd498ef1-8610-49bf-b029-140611f40292
+		summarizeBy: sum
+		sourceColumn: users_cagr_pct
+
+	column txn_count_2022
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4cf6d36a-82b9-4d20-875f-5e4f3a54b220
+		summarizeBy: sum
+		sourceColumn: txn_count_2022
+
+	column txn_amount_2022
+		dataType: double
+		isHidden
+		lineageTag: 1e8754a8-ef75-4050-98d8-080a67b181d9
+		summarizeBy: sum
+		sourceColumn: txn_amount_2022
+
+	partition kpi_state_cagr = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\Data Analytics\Phonepe Project\powerbi\data\kpi_state_cagr.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"state", type text}, {"txn_count_cagr_pct", type number}, {"txn_amount_cagr_pct", type number}, {"users_cagr_pct", type number}, {"txn_count_2022", Int64.Type}, {"txn_amount_2022", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "PhonePe_Pulse_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4c9fabb0-77bf-49f3-89ba-9443f56bb752"
+  }
+}

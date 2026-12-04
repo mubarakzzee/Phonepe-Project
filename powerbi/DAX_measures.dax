@@ -1,0 +1,334 @@
+// =====================================================================
+//  PhonePe Pulse - Power BI DAX
+//  Copy each block into Power BI Desktop:
+//    * "TABLE" blocks  -> Modeling > New table
+//    * "MEASURE" blocks -> select the _Measures table > New measure
+//  Table / column names match the CSVs in powerbi/data/.
+// =====================================================================
+
+
+// ---------------------------------------------------------------------
+// 1. HELPER TABLES (disconnected - they drive the dropdown slicers)
+// ---------------------------------------------------------------------
+
+// TABLE: holds all measures (delete the dummy column after adding a measure)
+_Measures = ROW("x", 1)
+
+// TABLE: dropdown "Map Metric" - what the India map colours by
+'Map Metric' =
+DATATABLE(
+    "Metric", STRING, "Order", INTEGER,
+    {
+        { "Transaction Count", 1 },
+        { "Payment Value (Rs Cr)", 2 },
+        { "Avg Transaction Value", 3 },
+        { "Registered Users", 4 },
+        { "Transactions per User", 5 },
+        { "Transactions YoY %", 6 },
+        { "Payment Value YoY %", 7 }
+    }
+)
+
+// TABLE: dropdown "Rank By" - metric used by the Top N chart
+'Top Metric' =
+DATATABLE(
+    "Metric", STRING, "Order", INTEGER,
+    {
+        { "Transactions", 1 },
+        { "Payment Value (Rs Cr)", 2 },
+        { "Registered Users", 3 }
+    }
+)
+
+// TABLE: dropdown "Growth Type"
+'Growth Type' =
+DATATABLE( "Growth", STRING, "Order", INTEGER, { { "YoY", 1 }, { "QoQ", 2 } } )
+
+// "Top N" is created with Modeling > New parameter > Numeric range
+//   Name: Top N   Min 5   Max 20   Increment 5   Default 10
+//   -> it creates table 'Top N' with column [Top N] and measure [Top N Value].
+
+// "Top Level" (States / Districts) and "Trend Metric" are FIELD parameters,
+// created with Modeling > New parameter > Fields (see the build guide).
+
+
+// ---------------------------------------------------------------------
+// 2. CORE KPIs - transactions
+// ---------------------------------------------------------------------
+
+// MEASURE  (format: Whole number, thousands separator)
+Total Transactions = SUM( fact_txn_category[txn_count] )
+
+// MEASURE  (format: Currency Rs, 0 decimals)
+Total Payment Value = SUM( fact_txn_category[txn_amount] )
+
+// MEASURE  (format: #,0.00)   1 Crore = 10,000,000
+Payment Value (Rs Cr) = DIVIDE( [Total Payment Value], 1e7 )
+
+// MEASURE  (format: Rs #,0.00)
+Avg Transaction Value = DIVIDE( [Total Payment Value], [Total Transactions] )
+
+// District-level versions (fact_txn_district) - used for district visuals.
+// They add up to exactly the same totals as the category table.
+// MEASURE
+District Transactions = SUM( fact_txn_district[txn_count] )
+// MEASURE
+District Payment Value (Rs Cr) = DIVIDE( SUM( fact_txn_district[txn_amount] ), 1e7 )
+
+
+// ---------------------------------------------------------------------
+// 3. CORE KPIs - users  (registered users is a running total, so we take
+//    the LAST selected quarter instead of summing quarters)
+// ---------------------------------------------------------------------
+
+// MEASURE  (format: Whole number)
+Registered Users =
+VAR lastP = MAX( dim_period[period_index] )
+RETURN
+    CALCULATE(
+        SUM( fact_user_district[registered_users] ),
+        REMOVEFILTERS( dim_period ),
+        dim_period[period_index] = lastP
+    )
+
+// MEASURE  users gained during the selected period range
+Users Added =
+VAR firstP = MIN( dim_period[period_index] )
+VAR startUsers =
+    CALCULATE(
+        SUM( fact_user_district[registered_users] ),
+        REMOVEFILTERS( dim_period ),
+        dim_period[period_index] = firstP - 1
+    )
+RETURN
+    IF( firstP > 1, [Registered Users] - startUsers )
+
+// MEASURE  engagement: transactions per registered user (format #,0.0)
+Transactions per User =
+VAR lastP = MAX( dim_period[period_index] )
+RETURN
+    DIVIDE(
+        CALCULATE( [District Transactions], REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP ),
+        [Registered Users]
+    )
+
+// Brand data stops at 2022 Q1 (PhonePe stopped publishing it) -> cap at period 17
+// MEASURE
+Brand Users =
+VAR lastP = MIN( MAX( dim_period[period_index] ), 17 )
+RETURN
+    CALCULATE(
+        SUM( fact_user_brand[brand_users] ),
+        REMOVEFILTERS( dim_period ),
+        dim_period[period_index] = lastP
+    )
+
+// MEASURE  (format: Percentage, 1 decimal)
+Brand Share % =
+DIVIDE( [Brand Users], CALCULATE( [Brand Users], REMOVEFILTERS( fact_user_brand[brand] ) ) )
+
+
+// ---------------------------------------------------------------------
+// 4. SHARE MEASURES
+// ---------------------------------------------------------------------
+
+// MEASURE  (format: Percentage)
+Category Share % (Count) =
+DIVIDE( [Total Transactions], CALCULATE( [Total Transactions], REMOVEFILTERS( fact_txn_category[category] ) ) )
+
+// MEASURE  (format: Percentage)
+Category Share % (Value) =
+DIVIDE( [Total Payment Value], CALCULATE( [Total Payment Value], REMOVEFILTERS( fact_txn_category[category] ) ) )
+
+// MEASURE  (format: Percentage)
+Share of India % (Value) =
+DIVIDE( [Total Payment Value], CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_state ) ) )
+
+
+// ---------------------------------------------------------------------
+// 5. GROWTH - YoY (same quarter last year) and QoQ (previous quarter)
+//    Works for any selection: the selected quarters are shifted back
+//    by 4 (YoY) or 1 (QoQ). Blank when the earlier period is not in the data.
+// ---------------------------------------------------------------------
+
+// MEASURE
+Transactions PY =
+VAR minP = MIN( dim_period[period_index] )
+VAR shifted = SELECTCOLUMNS( VALUES( dim_period[period_index] ), "p", dim_period[period_index] - 4 )
+RETURN
+    IF( minP > 4,
+        CALCULATE( [Total Transactions], REMOVEFILTERS( dim_period ), TREATAS( shifted, dim_period[period_index] ) ) )
+
+// MEASURE
+Transactions PQ =
+VAR minP = MIN( dim_period[period_index] )
+VAR shifted = SELECTCOLUMNS( VALUES( dim_period[period_index] ), "p", dim_period[period_index] - 1 )
+RETURN
+    IF( minP > 1,
+        CALCULATE( [Total Transactions], REMOVEFILTERS( dim_period ), TREATAS( shifted, dim_period[period_index] ) ) )
+
+// MEASURE
+Payment Value PY =
+VAR minP = MIN( dim_period[period_index] )
+VAR shifted = SELECTCOLUMNS( VALUES( dim_period[period_index] ), "p", dim_period[period_index] - 4 )
+RETURN
+    IF( minP > 4,
+        CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_period ), TREATAS( shifted, dim_period[period_index] ) ) )
+
+// MEASURE
+Payment Value PQ =
+VAR minP = MIN( dim_period[period_index] )
+VAR shifted = SELECTCOLUMNS( VALUES( dim_period[period_index] ), "p", dim_period[period_index] - 1 )
+RETURN
+    IF( minP > 1,
+        CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_period ), TREATAS( shifted, dim_period[period_index] ) ) )
+
+// MEASURE
+Registered Users PY =
+VAR lastP = MAX( dim_period[period_index] )
+RETURN
+    IF( lastP > 4,
+        CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP - 4 ) )
+
+// MEASURE
+Registered Users PQ =
+VAR lastP = MAX( dim_period[period_index] )
+RETURN
+    IF( lastP > 1,
+        CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP - 1 ) )
+
+// MEASURES  (format: Percentage, 1 decimal)
+Transactions YoY % = DIVIDE( [Total Transactions] - [Transactions PY], [Transactions PY] )
+Transactions QoQ % = DIVIDE( [Total Transactions] - [Transactions PQ], [Transactions PQ] )
+Payment Value YoY % = DIVIDE( [Total Payment Value] - [Payment Value PY], [Payment Value PY] )
+Payment Value QoQ % = DIVIDE( [Total Payment Value] - [Payment Value PQ], [Payment Value PQ] )
+Registered Users YoY % = DIVIDE( [Registered Users] - [Registered Users PY], [Registered Users PY] )
+Registered Users QoQ % = DIVIDE( [Registered Users] - [Registered Users PQ], [Registered Users PQ] )
+
+// Driven by the "Growth Type" dropdown (format: Percentage)
+// MEASURE
+Transactions Growth % =
+IF( SELECTEDVALUE( 'Growth Type'[Growth], "YoY" ) = "YoY", [Transactions YoY %], [Transactions QoQ %] )
+// MEASURE
+Payment Value Growth % =
+IF( SELECTEDVALUE( 'Growth Type'[Growth], "YoY" ) = "YoY", [Payment Value YoY %], [Payment Value QoQ %] )
+// MEASURE
+Registered Users Growth % =
+IF( SELECTEDVALUE( 'Growth Type'[Growth], "YoY" ) = "YoY", [Registered Users YoY %], [Registered Users QoQ %] )
+
+
+// ---------------------------------------------------------------------
+// 6. CAGR - compound annual growth between the first and last selected
+//    years (always full calendar years). Users use Q4 (year-end) values.
+// ---------------------------------------------------------------------
+
+// MEASURE  (format: Percentage)
+Transactions CAGR % =
+VAR y0 = MIN( dim_period[year] )
+VAR y1 = MAX( dim_period[year] )
+VAR v0 = CALCULATE( [Total Transactions], REMOVEFILTERS( dim_period ), dim_period[year] = y0 )
+VAR v1 = CALCULATE( [Total Transactions], REMOVEFILTERS( dim_period ), dim_period[year] = y1 )
+RETURN IF( y1 > y0, ( v1 / v0 ) ^ ( 1 / ( y1 - y0 ) ) - 1 )
+
+// MEASURE  (format: Percentage)
+Payment Value CAGR % =
+VAR y0 = MIN( dim_period[year] )
+VAR y1 = MAX( dim_period[year] )
+VAR v0 = CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_period ), dim_period[year] = y0 )
+VAR v1 = CALCULATE( [Total Payment Value], REMOVEFILTERS( dim_period ), dim_period[year] = y1 )
+RETURN IF( y1 > y0, ( v1 / v0 ) ^ ( 1 / ( y1 - y0 ) ) - 1 )
+
+// MEASURE  (format: Percentage)
+Registered Users CAGR % =
+VAR y0 = MIN( dim_period[year] )
+VAR y1 = MAX( dim_period[year] )
+VAR v0 = CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[year] = y0, dim_period[quarter] = 4 )
+VAR v1 = CALCULATE( SUM( fact_user_district[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[year] = y1, dim_period[quarter] = 4 )
+RETURN IF( y1 > y0, ( v1 / v0 ) ^ ( 1 / ( y1 - y0 ) ) - 1 )
+
+
+// ---------------------------------------------------------------------
+// 7. DROPDOWN-DRIVEN MEASURES (map colour, Top N ranking)
+// ---------------------------------------------------------------------
+
+// MEASURE  - put this in the Shape Map "Color saturation" well
+Selected Map Metric =
+SWITCH(
+    SELECTEDVALUE( 'Map Metric'[Metric], "Transaction Count" ),
+    "Transaction Count",      [Total Transactions],
+    "Payment Value (Rs Cr)",  [Payment Value (Rs Cr)],
+    "Avg Transaction Value",  [Avg Transaction Value],
+    "Registered Users",       [Registered Users],
+    "Transactions per User",  [Transactions per User],
+    "Transactions YoY %",     [Transactions YoY %],
+    "Payment Value YoY %",    [Payment Value YoY %]
+)
+// Optional: Format > Dynamic format string for this measure:
+//   SWITCH( SELECTEDVALUE( 'Map Metric'[Metric] ),
+//       "Avg Transaction Value", "Rs #,0.00",
+//       "Transactions per User", "#,0.0",
+//       "Transactions YoY %", "0.0%",
+//       "Payment Value YoY %", "0.0%",
+//       "#,0" )
+
+// MEASURE  - title text that changes with the dropdown
+Map Title = "India - " & SELECTEDVALUE( 'Map Metric'[Metric], "Transaction Count" ) & " by State"
+
+// MEASURE  - value used by the Top N chart (works for states AND districts,
+//            because district tables add up to state totals)
+Top Metric Value =
+SWITCH(
+    SELECTEDVALUE( 'Top Metric'[Metric], "Transactions" ),
+    "Transactions",          [District Transactions],
+    "Payment Value (Rs Cr)", [District Payment Value (Rs Cr)],
+    "Registered Users",      [Registered Users]
+)
+
+// MEASURE
+Top Rank =
+SWITCH(
+    TRUE(),
+    ISINSCOPE( dim_district[district_label] ),
+        RANKX( ALLSELECTED( dim_district[district_label] ), [Top Metric Value], , DESC, DENSE ),
+    ISINSCOPE( dim_state[state] ),
+        RANKX( ALLSELECTED( dim_state[state] ), [Top Metric Value], , DESC, DENSE )
+)
+
+// MEASURE  - add to the Top N chart's visual filters: "is 1"
+Top N Flag =
+VAR n = SELECTEDVALUE( 'Top N'[Top N], 10 )
+RETURN IF( NOT ISBLANK( [Top Metric Value] ) && [Top Rank] <= n, 1, 0 )
+
+// MEASURE
+Top Title =
+"Top " & SELECTEDVALUE( 'Top N'[Top N], 10 ) & " by " & SELECTEDVALUE( 'Top Metric'[Metric], "Transactions" )
+
+// MEASURE  - add to the District slicer's visual filter "is not blank"
+//            so the District dropdown only lists districts of the chosen State
+District Has Data = [District Transactions]
+
+
+// ---------------------------------------------------------------------
+// 8. TOP_* FILES (the "top districts" lists PhonePe publishes)
+// ---------------------------------------------------------------------
+
+// MEASURE
+Top File Transactions = SUM( fact_top_transaction[txn_count] )
+// MEASURE
+Top File Payment Value (Rs Cr) = DIVIDE( SUM( fact_top_transaction[txn_amount] ), 1e7 )
+// MEASURE  (latest selected quarter, users are cumulative)
+Top File Users =
+VAR lastP = MAX( dim_period[period_index] )
+RETURN CALCULATE( SUM( fact_top_user[registered_users] ), REMOVEFILTERS( dim_period ), dim_period[period_index] = lastP )
+
+
+// ---------------------------------------------------------------------
+// 9. DYNAMIC TEXT for cards / headers
+// ---------------------------------------------------------------------
+
+// MEASURE
+Selection Label =
+VAR st = IF( ISFILTERED( dim_state[state] ), SELECTEDVALUE( dim_state[state], "Multiple states" ), "All India" )
+VAR yr = IF( ISFILTERED( dim_period[year] ), SELECTEDVALUE( dim_period[year], "Multiple years" ), "2018-2022" )
+VAR q  = IF( ISFILTERED( dim_period[quarter] ), " Q" & SELECTEDVALUE( dim_period[quarter], "*" ), "" )
+RETURN st & "  |  " & yr & q

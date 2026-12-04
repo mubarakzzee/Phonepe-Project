@@ -1,0 +1,327 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "06505c09f0898febc989",
+  "position": {
+    "x": 24,
+    "y": 68,
+    "z": 2000,
+    "height": 640,
+    "width": 1232,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "1. Hyper-growth: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "Payment value grew from Rs 1.62 to Rs 64.27 lakh Cr (2018-2022), a 150.8% CAGR. Transactions CAGR 145.6%.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "2. Merchant payments are the core: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "Share of transactions rose from 10% to 53% and overtook peer-to-peer in 2021. Push merchant QR in tier-2/3 towns.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "3. Value is still P2P: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "P2P = 78% of value (avg ~Rs 3,300 per payment vs ~Rs 580 for merchant). Cross-sell financial products to P2P users.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "4. Financial services gap: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "Only 0.04% of 2022 transactions. Insurance, mutual funds and gold are the clearest upsell.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "5. Engagement beats acquisition: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "Transactions per user per quarter went from 2.9 to 27.7 while users grew 4.7 Cr -> 43.4 Cr.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "6. Concentrated geography: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "Top 5 states (Telangana, Maharashtra, Karnataka, Andhra Pradesh, Rajasthan) = 54% of value; South = 39%.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "7. North-East white space: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "Only 1.3% of value. Regional-language campaigns and merchant onboarding drives.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "8. Urban hubs: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "Bengaluru Urban and Hyderabad ~300 Cr transactions each in 2022; top 10 districts = 34% of volume.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "9. COVID accelerated adoption: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "-10.7% in 2020 Q2, then +40% next quarter and a steeper growth curve.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "10. Budget Android base: ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#6739B7"
+                    }
+                  },
+                  {
+                    "value": "Xiaomi, Vivo, Samsung, Oppo, Realme = 84% of users. Keep the app light; OEM partnerships.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1E1438"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Data: PhonePe Pulse 2018 Q1 - 2022 Q4 (brand data to 2022 Q1). Amounts are nominal; registered users = sign-ups, not active users.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#6B6480",
+                      "fontStyle": "italic"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

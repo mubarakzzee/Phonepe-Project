@@ -1,0 +1,43 @@
+table dim_state
+	lineageTag: 2d5037df-15f4-49ea-8d79-dda71e323962
+
+	column state
+		dataType: string
+		lineageTag: 22059667-d7b9-4604-98b2-3ca11a982106
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state
+
+	column region
+		dataType: string
+		lineageTag: 37e84e0e-d55b-4fa2-aa60-d95cfdbd27e3
+		summarizeBy: none
+		sourceColumn: region
+
+	column country
+		dataType: string
+		isHidden
+		lineageTag: 252b5074-22da-4e77-a788-a49a84aaa57f
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: country
+
+	column map_location
+		dataType: string
+		isHidden
+		lineageTag: 967f9e26-cf56-4fe4-a686-b0bc041e776b
+		summarizeBy: none
+		sourceColumn: map_location
+
+	partition dim_state = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\Data Analytics\Phonepe Project\powerbi\data\dim_state.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"state", type text}, {"region", type text}, {"country", type text}, {"map_location", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

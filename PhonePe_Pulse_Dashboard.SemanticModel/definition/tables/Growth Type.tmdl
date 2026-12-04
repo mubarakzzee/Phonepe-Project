@@ -1,0 +1,26 @@
+table 'Growth Type'
+	lineageTag: 98e95cae-9fbd-4514-8d2a-7e3aa28a3fd4
+
+	column Growth
+		dataType: string
+		lineageTag: f3c4b959-bafb-499e-bc35-e477968485e0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Growth]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f904f5a6-320a-4b30-8c6a-1650d5dc8874
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Order]
+
+	partition 'Growth Type' = calculated
+		mode: import
+		source = DATATABLE( "Growth", STRING, "Order", INTEGER, { { "YoY", 1 }, { "QoQ", 2 } } )
+
+	annotation PBI_Id = c02a2670bf5763e3ea05
+

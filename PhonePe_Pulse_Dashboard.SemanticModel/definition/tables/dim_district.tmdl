@@ -1,0 +1,41 @@
+table dim_district
+	lineageTag: 95456732-912a-4d44-965a-4a6d6049c77c
+
+	column state
+		dataType: string
+		isHidden
+		lineageTag: 9b72e5a9-ebaa-41b3-ac20-b190bc976f1b
+		summarizeBy: none
+		sourceColumn: state
+
+	column district
+		dataType: string
+		lineageTag: b0db86ff-ca8f-432d-a83f-b40dd5f1f50a
+		summarizeBy: none
+		sourceColumn: district
+
+	column district_key
+		dataType: string
+		isHidden
+		lineageTag: 1cc7037c-1815-46e0-8a20-4e330b29b178
+		summarizeBy: none
+		sourceColumn: district_key
+
+	column district_label
+		dataType: string
+		lineageTag: fc30a7cd-7bb7-4ee4-a8d7-65160f445efb
+		summarizeBy: none
+		sourceColumn: district_label
+
+	partition dim_district = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\Data Analytics\Phonepe Project\powerbi\data\dim_district.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"state", type text}, {"district", type text}, {"district_key", type text}, {"district_label", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

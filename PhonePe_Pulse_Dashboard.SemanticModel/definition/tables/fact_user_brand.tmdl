@@ -1,0 +1,50 @@
+table fact_user_brand
+	lineageTag: a9c7ac96-bc7c-4350-acca-afed8f7abbb3
+
+	column state
+		dataType: string
+		isHidden
+		lineageTag: 7e41e90b-a70b-41d4-b75e-544b76161a73
+		summarizeBy: none
+		sourceColumn: state
+
+	column period
+		dataType: string
+		isHidden
+		lineageTag: 3465a99b-cc62-4a8d-8c21-6201505adf1e
+		summarizeBy: none
+		sourceColumn: period
+
+	column brand
+		dataType: string
+		lineageTag: 141d43f9-2e66-401a-9893-302475f42755
+		summarizeBy: none
+		sourceColumn: brand
+
+	column brand_users
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2f98b227-bc36-4814-b222-058f97fd14a2
+		summarizeBy: sum
+		sourceColumn: brand_users
+
+	column brand_share
+		dataType: double
+		isHidden
+		lineageTag: aecf9a23-e61b-4ff3-bf26-29fda2643cfe
+		summarizeBy: sum
+		sourceColumn: brand_share
+
+	partition fact_user_brand = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\Data Analytics\Phonepe Project\powerbi\data\fact_user_brand.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"state", type text}, {"period", type text}, {"brand", type text}, {"brand_users", Int64.Type}, {"brand_share", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

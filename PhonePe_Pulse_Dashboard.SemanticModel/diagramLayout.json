@@ -1,0 +1,238 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1420.6561500775783,
+            "y": 276.34597177204705
+          },
+          "nodeIndex": "_Measures",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 902.52753295677371,
+            "y": 404.15278319343872
+          },
+          "nodeIndex": "dim_district",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.39255602910544,
+            "y": 199.74187942286551
+          },
+          "nodeIndex": "dim_period",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.24353348764657,
+            "y": 331.46158220687039
+          },
+          "nodeIndex": "dim_state",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50.111480191346232,
+            "y": 176.04343672910045
+          },
+          "nodeIndex": "fact_top_transaction",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.35120915674929,
+            "y": -50
+          },
+          "nodeIndex": "fact_top_user",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.32916234706147,
+            "y": 602.6919435440941
+          },
+          "nodeIndex": "fact_txn_category",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1079.1837891825542,
+            "y": 153.98742439075693
+          },
+          "nodeIndex": "fact_txn_district",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.20359660073018,
+            "y": -14.474678809504553
+          },
+          "nodeIndex": "fact_user_brand",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1186.6561500775783,
+            "y": 562.61290524881235
+          },
+          "nodeIndex": "fact_user_district",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704.6561500775783,
+            "y": 362.34597177204705
+          },
+          "nodeIndex": "Growth Type",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 491.74419763411822
+          },
+          "nodeIndex": "kpi_state_cagr",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1988.6561500775783,
+            "y": 362.34597177204705
+          },
+          "nodeIndex": "Map Metric",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2272.6561500775783,
+            "y": 362.34597177204705
+          },
+          "nodeIndex": "Top Level",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2556.6561500775783,
+            "y": 350.34597177204705
+          },
+          "nodeIndex": "Top List",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2840.6561500775783,
+            "y": 362.34597177204705
+          },
+          "nodeIndex": "Top Metric",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3124.6561500775783,
+            "y": 326.34597177204705
+          },
+          "nodeIndex": "Top N",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3408.6561500775783,
+            "y": 362.34597177204705
+          },
+          "nodeIndex": "Trend Metric",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

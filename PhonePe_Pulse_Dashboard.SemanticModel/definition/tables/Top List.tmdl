@@ -1,0 +1,32 @@
+table 'Top List'
+	lineageTag: 78549efa-b161-477d-b2a5-85c13a9f2bc4
+
+	column Level
+		dataType: string
+		isHidden
+		lineageTag: f7564d92-fc7b-40f8-8f15-a99635e291ee
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Level]
+
+	column Name
+		dataType: string
+		lineageTag: 0029a54e-de2a-4c2b-b051-09da7c83fcf4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Name]
+
+	column Key
+		dataType: string
+		isHidden
+		lineageTag: d410ea16-a9aa-4287-ae5f-d2cd424f05fc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Key]
+
+	partition 'Top List' = calculated
+		mode: import
+		source = UNION( SELECTCOLUMNS( dim_state, "Level", "States", "Name", dim_state[state], "Key", dim_state[state] ), SELECTCOLUMNS( dim_district, "Level", "Districts", "Name", dim_district[district_label], "Key", dim_district[district_key] ) )
+
+	annotation PBI_Id = 83c1221696ddb68b2366
+

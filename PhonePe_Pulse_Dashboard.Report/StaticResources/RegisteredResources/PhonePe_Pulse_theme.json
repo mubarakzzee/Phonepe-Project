@@ -1,0 +1,135 @@
+{
+  "name": "PhonePe Pulse",
+  "dataColors": [
+    "#6739B7",
+    "#F2A900",
+    "#1BAF7A",
+    "#E87BA4",
+    "#2A78D6",
+    "#EB6834",
+    "#008300",
+    "#E34948"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1E1438",
+  "tableAccent": "#6739B7",
+  "good": "#0CA30C",
+  "neutral": "#F2A900",
+  "bad": "#D03B3B",
+  "maximum": "#2B1157",
+  "center": "#9C7CD9",
+  "minimum": "#EDE6F8",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 12,
+            "fontColor": {
+              "solid": {
+                "color": "#1E1438"
+              }
+            }
+          }
+        ],
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E4DCF3"
+              }
+            },
+            "radius": 8
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "subTitle": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F0FB"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "data": [
+          {
+            "mode": "Dropdown"
+          }
+        ],
+        "items": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1E1438"
+              }
+            }
+          }
+        ],
+        "header": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#6739B7"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#391C70"
+              }
+            },
+            "fontSize": 24
+          }
+        ],
+        "categoryLabels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#6B6480"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

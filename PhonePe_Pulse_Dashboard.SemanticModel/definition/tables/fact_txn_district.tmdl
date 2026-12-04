@@ -1,0 +1,51 @@
+table fact_txn_district
+	lineageTag: 13c9f10e-be4e-497c-bf4a-659a430231f7
+
+	column district_key
+		dataType: string
+		isHidden
+		lineageTag: dd068fee-0599-4d44-9b49-01640175c943
+		summarizeBy: none
+		sourceColumn: district_key
+
+	column state
+		dataType: string
+		isHidden
+		lineageTag: eb184ec1-a02e-4c2a-a17c-b7912c50b613
+		summarizeBy: none
+		sourceColumn: state
+
+	column period
+		dataType: string
+		isHidden
+		lineageTag: 94bdf4c1-87bf-4686-a114-5b9dac46a6be
+		summarizeBy: none
+		sourceColumn: period
+
+	column txn_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eb022fda-8f68-4364-bc8a-0c3678ff10cc
+		summarizeBy: sum
+		sourceColumn: txn_count
+
+	column txn_amount
+		dataType: double
+		isHidden
+		lineageTag: b362e024-d78d-4aa1-bf0b-891dce59440a
+		summarizeBy: sum
+		sourceColumn: txn_amount
+
+	partition fact_txn_district = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\Data Analytics\Phonepe Project\powerbi\data\fact_txn_district.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"district_key", type text}, {"state", type text}, {"period", type text}, {"txn_count", Int64.Type}, {"txn_amount", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
